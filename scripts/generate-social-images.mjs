@@ -1,9 +1,9 @@
 /**
  * Generates the social sharing images and the Apple touch icon:
- *   public/og/og-en.jpg, public/og/og-ar.jpg  (1200×630, from the hero photo)
+ *   public/og/og-en.jpg, public/og/og-ar.jpg  (1200×630, from assets-src/doctor/og-doctor.*)
  *   app/apple-icon.png                         (180×180, from app/icon.svg)
  *
- * Re-run after replacing the hero photo: npm run og
+ * Re-run after replacing the doctor's photo: npm run og
  */
 import { readdir, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -70,14 +70,42 @@ function overlay({ rtl, name, role, tagline, nameFont, bodyFont }) {
     <circle cx="27.6" cy="12.4" r="3.3" fill="#e98435"/>
   </g>
   <text x="${x}" y="320" ${text} font-family="${nameFont}" font-size="74" fill="#f8f2ea">${escape(name)}</text>
-  <text x="${x}" y="380" ${text} font-family="${bodyFont}" font-size="26" font-weight="700" letter-spacing="${rtl ? 0 : 6}" fill="#f6b77f">${escape(role)}</text>
+  <text x="${x}" y="380" ${text} font-family="${bodyFont}" font-size="26" font-weight="700" letter-spacing="${rtl ? 0 : 2}" fill="#f6b77f">${escape(role)}</text>
   <text x="${x}" y="440" ${text} font-family="${bodyFont}" font-size="28" fill="#dbe8f8" fill-opacity="0.85">${escape(tagline)}</text>
   <rect x="0" y="${H - 4}" width="${W}" height="4" fill="url(#seam)"/>
 </svg>`);
 }
 
-const heroSource = await findSource(path.join(root, "assets-src"), "hero-doctor");
-if (!heroSource) throw new Error("assets-src/**/hero-doctor.* not found");
+// The doctor's own portrait (assets-src/**/og-doctor.*) sits beside the text;
+// without it, the full-bleed hero photo is used.
+const doctorSource = await findSource(path.join(root, "assets-src"), "og-doctor");
+const heroSource = doctorSource ? null : await findSource(path.join(root, "assets-src"), "hero-doctor");
+if (!doctorSource && !heroSource) throw new Error("assets-src/**/og-doctor.* or hero-doctor.* not found");
+
+/** Portrait on the photo side (left in Arabic, right in English), its inner edge fading into navy. */
+async function portraitBackground(rtl) {
+  const PW = 480;
+  const fade = Buffer.from(`
+<svg xmlns="http://www.w3.org/2000/svg" width="${PW}" height="${H}">
+  <defs>
+    <linearGradient id="fade" x1="${rtl ? 0 : 1}" y1="0" x2="${rtl ? 1 : 0}" y2="0">
+      <stop offset="0.72" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="${PW}" height="${H}" fill="url(#fade)"/>
+</svg>`);
+  const portrait = await sharp(doctorSource)
+    .rotate()
+    .resize(PW, H, { fit: "cover", position: "top" })
+    .ensureAlpha()
+    .composite([{ input: fade, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+  return sharp({ create: { width: W, height: H, channels: 3, background: "#06152f" } }).composite([
+    { input: portrait, left: rtl ? 0 : W - PW, top: 0 },
+  ]);
+}
 
 await mkdir(path.join(root, "public", "og"), { recursive: true });
 
@@ -86,8 +114,8 @@ const variants = [
     file: "og-en.jpg",
     rtl: false,
     name: "Dr. Othman Shaker",
-    role: "ONCOLOGY",
-    tagline: "Expert cancer care that begins with listening.",
+    role: "GENERAL, ONCOLOGIC & LAPAROSCOPIC SURGERY",
+    tagline: "Accurate diagnosis and specialized surgical care.",
     nameFont: "Georgia, 'Times New Roman', serif",
     bodyFont: "'Segoe UI', Arial, sans-serif",
   },
@@ -95,17 +123,24 @@ const variants = [
     file: "og-ar.jpg",
     rtl: true,
     name: "د. عثمان شاكر",
-    role: "طب الأورام",
-    tagline: "رعاية متخصصة لمرضى الأورام تبدأ بالإصغاء إليك.",
+    role: "جراحة عامة وجراحة الأورام وجراحة المناظير",
+    tagline: "تشخيص دقيق ورعاية جراحية متخصصة لكل مريض.",
     nameFont: "'Segoe UI', Tahoma, Arial, sans-serif",
     bodyFont: "'Segoe UI', Tahoma, Arial, sans-serif",
   },
 ];
 
 for (const variant of variants) {
-  let photo = sharp(heroSource).rotate().resize(W, H, { fit: "cover", position: "attention" });
-  if (variant.rtl) photo = photo.flop();
-  await photo
+  // Composited twice: sharp applies one composite list per pipeline
+  const base = doctorSource
+    ? await (await portraitBackground(variant.rtl)).png().toBuffer()
+    : await sharp(heroSource)
+        .rotate()
+        .resize(W, H, { fit: "cover", position: "attention" })
+        .flop(variant.rtl)
+        .png()
+        .toBuffer();
+  await sharp(base)
     .composite([{ input: overlay(variant) }])
     .jpeg({ quality: 84, mozjpeg: true })
     .toFile(path.join(root, "public", "og", variant.file));

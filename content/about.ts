@@ -25,8 +25,8 @@ const certificatePlaceholders: Certificate[] = [1, 2, 3, 4, 5, 6].map((n) => ({
 export const aboutContent: AboutPageContent = {
   seo: {
     title: {
-      en: "About Dr. Othman Shaker — Oncology",
-      ar: "عن د. عثمان شاكر — طب الأورام",
+      en: "About Dr. Othman Shaker — General, Oncologic & Laparoscopic Surgery",
+      ar: "عن د. عثمان شاكر — جراحة عامة وجراحة الأورام وجراحة المناظير",
     },
     description: {
       en: "Dr. Othman Shaker's approach to oncology care, areas of focus, professional journey and philosophy of care.",

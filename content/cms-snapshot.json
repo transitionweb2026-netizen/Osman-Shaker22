@@ -1,7 +1,7 @@
 {
   "enabled": true,
-  "syncedAt": "2026-11-27T18:06:20.560Z",
-  "version": "2026-11-26T16:36:47.120966+00:00",
+  "syncedAt": "2026-12-01T10:17:45.289Z",
+  "version": "2026-11-30T15:18:43.780972+00:00",
   "documents": {
     "home.faq": {
       "title": {
@@ -1880,7 +1880,7 @@
               "type": "list",
               "items": {
                 "ar": [
-                  "ايعتمد تشخيص الفتق البطني على الفحص السريري لتحديد موقع الفتق وحجمه والأعراض المصاحبة له، مع إمكانية الاستعانة بالموجات فوق الصوتية أو الأشعة المقطعية في الحالات التي تحتاج إلى تقييم أكثر دقة. ويساعد ذلك على تحديد طبيعة الأنسجة البارزة ومدى تأثر جدار البطن، لاختيار الطريقة الجراحية الأنسب للإصلاح، سواء باستخدام المنظار أو الجراحة المفتوحة. وقد يتضمن التدخل استخدام شبكة جراحية لتدعيم منطقة الإصلاح وتقليل احتمالية تكرار الفتق، وفقًا لطبيعة الحالة."
+                  "يعتمد تشخيص الفتق البطني على الفحص السريري لتحديد موقع الفتق وحجمه والأعراض المصاحبة له، مع إمكانية الاستعانة بالموجات فوق الصوتية أو الأشعة المقطعية في الحالات التي تحتاج إلى تقييم أكثر دقة. ويساعد ذلك على تحديد طبيعة الأنسجة البارزة ومدى تأثر جدار البطن، لاختيار الطريقة الجراحية الأنسب للإصلاح، سواء باستخدام المنظار أو الجراحة المفتوحة. وقد يتضمن التدخل استخدام شبكة جراحية لتدعيم منطقة الإصلاح وتقليل احتمالية تكرار الفتق، وفقًا لطبيعة الحالة."
                 ],
                 "en": [
                   "Diagnosis of a ventral hernia begins with a clinical examination to assess its location, size, and associated symptoms. Ultrasound or CT imaging may be used when further evaluation is required to determine the nature of the protruding tissues and the condition of the abdominal wall. Based on these findings, the most appropriate surgical approach is selected, whether laparoscopic or open repair. Surgical mesh may also be used to reinforce the repaired area and reduce the risk of recurrence, depending on the individual case."
@@ -3562,7 +3562,7 @@
             "ar": "فعلا انا بتعالج عنده فوق الممتاز ويفهمك وعنده صبر  وكفاية اخلاقة ذادكم الله من علمه دكتوري الخلوق والممتاز",
             "en": "I am actually receiving treatment from him, and he is beyond excellent. He explains everything clearly, is very patient, and has exceptional morals. May God bless him with even more knowledge. My kind and outstanding doctor."
           },
-          "rating": 4,
+          "rating": 5,
           "reviewer": null,
           "isPlaceholder": true
         }
@@ -3574,7 +3574,7 @@
             "ar": "دكتور ممتاز جدا مشاءالله علية ربنا يزيده من فضله احسن دكتور جراحة في مصر  ",
             "en": "An excellent doctor, Mashallah. May God continue to bless him with His grace. The best surgeon in Egypt."
           },
-          "rating": 3,
+          "rating": 4,
           "reviewer": null,
           "isPlaceholder": true
         }
@@ -4281,11 +4281,10 @@
               "ar": "يد تكتب قائمة مهام في دفتر",
               "en": "A hand writing a checklist in a notebook"
             },
-            "src": "/media/article-questions",
-            "credit": "Unsplash — https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b",
-            "assetId": "62932fa0-526c-46e3-8d75-934153603bc0",
+            "src": "/media/cms-74649c34-890a-4ec6-bdf8-2e64ca4502c0",
+            "assetId": "74649c34-890a-4ec6-bdf8-2e64ca4502c0",
             "position": "55% 50%",
-            "isPlaceholder": true
+            "isPlaceholder": false
           },
           "title": {
             "ar": "أمراض الشرج والمستقيم: البواسير والشرخ والناسور الشرجي وطرق العلاج",

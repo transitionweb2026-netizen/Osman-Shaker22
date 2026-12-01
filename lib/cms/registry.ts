@@ -164,7 +164,7 @@ export const documents: Record<DocumentKey, DocumentDef> = {
     adminOnly: true,
     fields: [
       text("name", L("Display name", "الاسم المعروض"), { required: true, max: 60 }),
-      text("specialty", L("Specialty", "التخصص"), { required: true, max: 40 }),
+      text("specialty", L("Specialty", "التخصص"), { required: true, max: 80 }),
       text("description", L("Short description (footer)", "وصف مختصر (التذييل)"), { required: true, multiline: true, max: 300 }),
     ],
   },

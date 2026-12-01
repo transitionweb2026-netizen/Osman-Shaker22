@@ -1,11 +1,17 @@
 /**
  * Public origin of the website, used for canonical URLs, Open Graph and the sitemap.
  *
- * The production domain is not known yet. Set `NEXT_PUBLIC_SITE_URL`
- * (e.g. in `.env.production`) before the production build; until then the
- * reserved `example.com` domain is used as an obvious placeholder.
+ * `NEXT_PUBLIC_SITE_URL` wins (set it to the final domain, e.g. on Hostinger).
+ * On Vercel without it, the project's production address that Vercel provides
+ * is used, so sharing previews work before the domain exists. Elsewhere the
+ * reserved `example.com` domain is an obvious placeholder.
  */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://example.com").replace(/\/+$/, "");
+const vercelProduction =
+  process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || (vercelProduction ? `https://${vercelProduction}` : "https://example.com")
+).replace(/\/+$/, "");
 
 /**
  * Search engines are asked not to index the site until launch, because it still

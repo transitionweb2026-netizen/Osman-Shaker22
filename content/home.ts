@@ -46,7 +46,7 @@ export const homeContent: HomePageContent = {
   },
 
   hero: {
-    eyebrow: { en: "Oncology · Personalized care", ar: "طب الأورام · رعاية شخصية" },
+    eyebrow: { en: "General, Oncologic & Laparoscopic Surgery", ar: "جراحة عامة وجراحة الأورام وجراحة المناظير" },
     title: { en: "Expert cancer care", ar: "رعاية متخصصة لمرضى الأورام" },
     titleAccent: { en: "that begins with listening.", ar: "تبدأ بالإصغاء إليك." },
     description: {

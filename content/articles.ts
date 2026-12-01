@@ -42,7 +42,7 @@ export const articlesPage: ArticlesPageContent = {
       category: gettingStarted,
       title: {
         en: "Preparing for your first oncology consultation",
-        ar: "الاستعداد لاستشارتك الأولى في طب الأورام",
+        ar: "الاستعداد لاستشارتك الأولى في جراحة عامة وجراحة الأورام وجراحة المناظير",
       },
       excerpt: {
         en: "A little preparation can make your first visit calmer and more useful. Here is what to bring, what to ask and what to expect.",

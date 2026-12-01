@@ -11,10 +11,10 @@ import type { SiteContent } from "./types";
 
 export const siteContent: SiteContent = {
   name: { en: "Dr. Othman Shaker", ar: "د. عثمان شاكر" },
-  specialty: { en: "Oncology", ar: "طب الأورام" },
+  specialty: { en: "General, Oncologic & Laparoscopic Surgery", ar: "جراحة عامة وجراحة الأورام وجراحة المناظير" },
   description: {
-    en: "Thoughtful oncology care built on clear explanations, individual attention and steady support — from the first consultation to follow-up.",
-    ar: "رعاية متخصصة في طب الأورام تقوم على الشرح الواضح والاهتمام الفردي والدعم المستمر، من الاستشارة الأولى وحتى المتابعة.",
+    en: "Specialized care in general, oncologic and laparoscopic surgery, built on clear explanations, individual attention and steady support — from the first consultation to follow-up.",
+    ar: "رعاية متخصصة في جراحة عامة وجراحة الأورام وجراحة المناظير تقوم على الشرح الواضح والاهتمام الفردي والدعم المستمر، من الاستشارة الأولى وحتى المتابعة.",
   },
 
   contact: {
@@ -28,8 +28,8 @@ export const siteContent: SiteContent = {
       title: { en: "Visit the clinic", ar: "نورونا في العيادة" },
       addressLabel: { en: "Address", ar: "العنوان" },
       address: {
-        en: "86 Ahmed El-Zomor St., Zaker Hussein extension, opposite Al-Nahar Al-Wafaa Wal-Amal Hospital, above Sahm Electronics, Nasr City, Cairo",
-        ar: "86 شارع أحمد الزمر، امتداد ذاكر حسين، أمام مستشفى النهار الوفاء والأمل، أعلى سهم للأجهزة الإلكترونية، مدينة نصر، القاهرة",
+        en: "86 Ahmed El-Zomor St., Zaker Hussein extension, opposite Al-Nahar Al-Wafaa Wal-Amal Hospital, above the Sahm electrical appliances showroom, Nasr City, Cairo",
+        ar: "86 شارع أحمد الزمر، امتداد ذاكر حسين، أمام مستشفى النهار الوفاء والأمل، أعلى معرض سهم للأجهزة الكهربائية، مدينة نصر، القاهرة",
       },
       mapUrl: "https://maps.app.goo.gl/oxncb71FgKVTt1fc9",
       mapLabel: { en: "Open in Google Maps", ar: "افتح الموقع على الخريطة" },

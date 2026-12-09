@@ -40,10 +40,13 @@ export const routes: Record<RouteKey, RouteDefinition> = {
   contact: { path: "contact/", live: true },
 };
 
-/** Paths of all built pages (for the sitemap). */
-export const pagePaths = Object.values(routes)
-  .filter((route) => route.live && !route.path.includes("#"))
-  .map((route) => route.path);
+/** All built pages, with their route key (for the sitemap). */
+export const pageRoutes = (Object.entries(routes) as [RouteKey, RouteDefinition][])
+  .filter(([, route]) => route.live && !route.path.includes("#"))
+  .map(([key, route]) => ({ key, path: route.path }));
+
+/** Paths of all built pages. */
+export const pagePaths = pageRoutes.map((route) => route.path);
 
 export function localeHref(locale: Locale, path = ""): string {
   return `/${locale}/${path}`;

@@ -11,7 +11,8 @@ export const metadata: Metadata = {
     canonical: "/",
     languages: {
       ...Object.fromEntries(locales.map((l) => [l, localeHref(l)])),
-      "x-default": "/",
+      // Same as the localized homepages (lib/seo.ts): this chooser itself is noindex.
+      "x-default": localeHref("en"),
     },
   },
   // A redirecting language chooser — the localized homepages are the pages to index.

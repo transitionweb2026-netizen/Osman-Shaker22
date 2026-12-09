@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
+import { ogImages } from "@/content/media";
 import type { HomeSectionId } from "@/content/types";
 import { About } from "@/components/sections/About";
 import { FeaturedVideos } from "@/components/sections/FeaturedVideos";
@@ -20,14 +21,15 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const [site, home] = await Promise.all([getSite(locale), getHome(locale)]);
-  const { title, description, ogImage, ogImageAlt, shareImage, noindex } = home.seo;
+  // The sharing image is the site's own file (ogImages), not a CMS field; only its alt text is edited in the CMS.
+  const { title, description, ogImageAlt, shareImage, noindex } = home.seo;
   return pageMetadata({
     locale,
     path: "",
     title,
     description,
     siteName: site.name,
-    image: { url: ogImage, alt: ogImageAlt },
+    image: { url: ogImages[locale], alt: ogImageAlt },
     shareImage,
     noindex,
   });

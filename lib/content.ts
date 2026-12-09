@@ -60,10 +60,26 @@ const bundledContent: ContentTree = {
 const committedSnapshot = snapshotJson as unknown as CmsSnapshot;
 
 /**
+ * The static export for Hostinger (`npm run build:export`, see next.config.ts) renders
+ * the snapshot that `cms-sync --strict` pulled right before the build, with CMS uploads
+ * as static files under /media. It never reads Supabase while rendering and never falls
+ * back to bundled or older content.
+ */
+const staticExport = process.env.STATIC_EXPORT === "1";
+
+/**
  * Published CMS content: read live from Supabase (cached and refreshed on every
  * publish, see lib/cms/published.ts), or the committed snapshot as a fallback.
  */
 const currentSnapshot = cache(async (): Promise<CmsSnapshot & { live: boolean }> => {
+  if (staticExport) {
+    if (!committedSnapshot.enabled) {
+      throw new Error(
+        "Static export: content/cms-snapshot.json holds no CMS content. Build it with `npm run build:export`, which pulls the published content first.",
+      );
+    }
+    return { ...committedSnapshot, live: false };
+  }
   const site = await fetchPublishedSite();
   return site ? { ...toSnapshot(site), live: true } : { ...committedSnapshot, live: false };
 });
@@ -80,6 +96,19 @@ export async function getCmsSnapshotInfo() {
     live: snapshot.live,
   };
 }
+
+/**
+ * For the sitemap: the pages whose SEO settings hide them from search engines
+ * (`seo.noindex`, the same value the pages' robots tag uses), and when the published
+ * CMS content last changed (`version`; null without CMS content).
+ */
+export const getSitemapSources = cache(async (): Promise<{ noindex: Set<RouteKey>; lastModified: Date | null }> => {
+  const [tree, snapshot] = await Promise.all([currentContent(), currentSnapshot()]);
+  const pages = ["home", "about", "services", "videos", "reviews", "articles", "contact"] as const satisfies readonly RouteKey[];
+  const noindex = new Set<RouteKey>(pages.filter((page) => tree[page].seo.noindex === true));
+  const time = snapshot.enabled && snapshot.version ? Date.parse(snapshot.version) : Number.NaN;
+  return { noindex, lastModified: Number.isNaN(time) ? null : new Date(time) };
+});
 
 const source: ContentSource = {
   getSiteContent: async () => (await currentContent()).site,

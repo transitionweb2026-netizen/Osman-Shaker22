@@ -11,6 +11,7 @@ import { useAdmin, useStore } from "../AdminProvider";
 import { Button, ButtonLink, Card, Checkbox, Notice, PageHeader, Skeleton, StatusBadge } from "../ui";
 import { useAsync } from "../useAsync";
 import { buildIsCurrent, fetchBuildInfo, hasPlaceholder, recordHref, recordName, type BuildInfo } from "./records";
+import { loadStaticSite, type StaticSiteState } from "./StaticSiteCard";
 import styles from "./screens.module.css";
 
 type Overview = {
@@ -20,6 +21,8 @@ type Overview = {
   placeholders: number;
   version: string | null;
   build: BuildInfo | null;
+  /** The public (static) website; null in the local demo. */
+  staticSite: StaticSiteState | null;
 };
 
 export function DashboardScreen() {
@@ -27,17 +30,18 @@ export function DashboardScreen() {
   const store = useStore();
   const load = useCallback(async (): Promise<Overview> => {
     const initialized = await store.isInitialized();
-    if (!initialized) return { initialized, status: [], mediaCount: 0, placeholders: 0, version: null, build: null };
-    const [status, media, docs, lists, version, build] = await Promise.all([
+    if (!initialized) return { initialized, status: [], mediaCount: 0, placeholders: 0, version: null, build: null, staticSite: null };
+    const [status, media, docs, lists, version, build, staticSite] = await Promise.all([
       store.contentStatus(),
       store.listMedia({ page: 1, pageSize: 1 }),
       store.listDocuments(),
       Promise.all(catalogKeys.map((key) => store.listAll(key))),
       store.contentVersion(),
       fetchBuildInfo(),
+      store.mode === "supabase" ? loadStaticSite(store, false) : null,
     ]);
     const placeholders = [...docs, ...lists.flat()].filter((record) => hasPlaceholder(record.draft)).length;
-    return { initialized, status, mediaCount: media.total, placeholders, version, build };
+    return { initialized, status, mediaCount: media.total, placeholders, version, build, staticSite };
   }, [store]);
 
   const { data, error, reload } = useAsync(load);
@@ -103,6 +107,16 @@ export function DashboardScreen() {
     // The local demo never reaches the website, so there is no build to compare with
     ...(mode === "supabase"
       ? [{ ok: live, label: live === null ? t("checkLiveUnknown") : live ? t("checkLive") : t("checkLiveBehind") }]
+      : []),
+    // The public (static) website: "up to date" only when its own build information says so
+    ...(data.staticSite
+      ? [
+          data.staticSite.summary.live === "current"
+            ? { ok: true, label: t("checkStatic") }
+            : data.staticSite.summary.live === "unreachable"
+              ? { ok: null, label: t("checkStaticUnknown") }
+              : { ok: false, label: t("checkStaticBehind") },
+        ]
       : []),
   ];
 

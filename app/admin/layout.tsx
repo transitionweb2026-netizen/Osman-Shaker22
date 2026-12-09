@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { fontVariables } from "@/lib/fonts";
+import { siteIcons } from "@/lib/icons";
 import "../globals.css";
 import "./admin.css";
 
@@ -7,6 +8,7 @@ import "./admin.css";
 export const metadata: Metadata = {
   title: { default: "CMS — Dr. Othman Shaker", template: "%s — CMS" },
   robots: { index: false, follow: false },
+  icons: siteIcons,
 };
 
 export const viewport: Viewport = {

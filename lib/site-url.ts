@@ -17,5 +17,10 @@ export const siteUrl = (
  * Search engines are asked not to index the site until launch, because it still
  * contains placeholder content. Set `NEXT_PUBLIC_ALLOW_INDEXING=true` for the
  * production build once real content and the domain are in place.
+ *
+ * Only the static export (`npm run build:export`, the public website on Hostinger) can
+ * ever be indexed. The server build (Vercel: the CMS and a copy of the pages for
+ * previews) is always noindex, whatever `NEXT_PUBLIC_ALLOW_INDEXING` says, so it can
+ * never compete with the real domain (next.config.ts also sends `X-Robots-Tag` there).
  */
-export const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
+export const allowIndexing = process.env.STATIC_EXPORT === "1" && process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";

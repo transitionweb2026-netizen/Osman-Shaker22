@@ -13,12 +13,13 @@ import { Button, Card, Notice, PageHeader, Skeleton, StatusBadge } from "../ui";
 import { useAsync } from "../useAsync";
 import { catalogRules } from "../editors/catalog-data";
 import { buildIsCurrent, fetchBuildInfo, recordHref, recordName, type BuildInfo } from "./records";
+import { StaticSiteCard } from "./StaticSiteCard";
 import styles from "./screens.module.css";
 
 type State = { pending: ContentStatusRow[]; version: string | null; build: BuildInfo | null };
 
 export function PublishingScreen() {
-  const { t, tl, locale, toast, confirm } = useAdmin();
+  const { t, tl, locale, mode, toast, confirm } = useAdmin();
   const store = useStore();
   const [busy, setBusy] = useState(false);
   const [blocked, setBlocked] = useState<ContentStatusRow[]>([]);
@@ -89,6 +90,9 @@ export function PublishingScreen() {
   return (
     <div className={styles.stack}>
       <PageHeader title={t("pubTitle")} description={t("pubIntro")} />
+
+      {/* The local demo never reaches the website */}
+      {mode === "supabase" && <StaticSiteCard contentVersion={state.version} />}
 
       <div className={styles.columns}>
         <Card

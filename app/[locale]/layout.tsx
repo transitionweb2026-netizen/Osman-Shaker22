@@ -9,6 +9,7 @@ import { getCmsSnapshotInfo, getSite } from "@/lib/content";
 import { whatsappHref } from "@/lib/contact";
 import { fontVariables } from "@/lib/fonts";
 import { isLocale, localeSettings, locales } from "@/lib/i18n";
+import { siteIcons } from "@/lib/icons";
 import { localeHref, resolveRoute } from "@/lib/routes";
 import { allowIndexing, siteUrl } from "@/lib/site-url";
 import "../globals.css";
@@ -23,6 +24,7 @@ export function generateStaticParams() {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   robots: allowIndexing ? undefined : { index: false, follow: false },
+  icons: siteIcons,
 };
 
 export const viewport: Viewport = {

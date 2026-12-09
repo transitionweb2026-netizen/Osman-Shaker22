@@ -10,6 +10,7 @@ import { uploadWithProgress } from "../media-upload";
 import type { CatalogKey, DocumentKey } from "../model";
 import { catalogs as catalogDefs, catalogKeys } from "../registry";
 import type { Json, Label } from "../schema";
+import { parseStaticDeployStatus } from "../static-deploy";
 import { catalogTitleKey, postgrestTerm } from "./search";
 import {
   CmsError,
@@ -259,6 +260,26 @@ export class SupabaseStore implements CmsStore {
     const { data, error } = await this.db.from("cms_site_state").select("content_changed_at").maybeSingle();
     if (error) fail(error);
     return (data?.content_changed_at as string) ?? null;
+  }
+
+  // ---- static website (Hostinger) ----------------------------------------------------
+
+  async staticDeployStatus(options: { refresh?: boolean } = {}) {
+    const { data, error } = await this.db.rpc("cms_static_deploy_status", { p_refresh: options.refresh ?? true });
+    // PGRST202: the function does not exist (migration 20261209120000_cms_static_deploy.sql not applied)
+    if (error?.code === "PGRST202") return "not-installed" as const;
+    if (error) fail(error);
+    const status = parseStaticDeployStatus(data);
+    if (!status) throw new CmsError("The website deployment status has an unexpected format.");
+    return status;
+  }
+
+  async requestStaticDeploy() {
+    const { data, error } = await this.db.rpc("cms_static_deploy_request");
+    if (error) fail(error);
+    const row = (data ?? {}) as Row;
+    if (typeof row.outcome !== "string") throw new CmsError("The website update request returned an unexpected answer.");
+    return { outcome: row.outcome, detail: typeof row.detail === "string" ? row.detail : null };
   }
 
   // ---- media -------------------------------------------------------------------

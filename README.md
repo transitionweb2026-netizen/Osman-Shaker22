@@ -192,7 +192,9 @@ Environment variables on the host (see `.env.example`):
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (CMS)
 - `CMS_REVALIDATE_SECRET` (live updates, see docs/CMS.md)
 - `NEXT_PUBLIC_SITE_URL=https://your-domain` (canonical URLs, Open Graph, sitemap)
-- `NEXT_PUBLIC_ALLOW_INDEXING=true` for the launch; leave it out for a preview
+- `NEXT_PUBLIC_ALLOW_INDEXING=true` for the launch; leave it out for a preview.
+  It applies to the static export only (`npm run build:export`, docs/CMS.md): a
+  server build (`npm run build`, e.g. on Vercel) is always noindex.
 - optionally `NEXT_PUBLIC_CONTACT_FORM_ENDPOINT` (see "Contact form")
 
 Security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`)

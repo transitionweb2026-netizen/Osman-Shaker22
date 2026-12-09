@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { fontVariables } from "@/lib/fonts";
+import { siteIcons } from "@/lib/icons";
 import { siteUrl } from "@/lib/site-url";
 import "../globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  icons: siteIcons,
 };
 
 export const viewport: Viewport = {

@@ -1,0 +1,176 @@
+# Builds the public website as a static export and, once Hostinger is configured, uploads it to
+# https://dr-osmanshaker.com. Adapted from the Dr. Waleed Mousa deployment (SSH + rsync in three
+# phases, pinned host key, pinned document root, never deleting files on the server).
+#
+# The CMS and the Vercel deployment are not involved: Vercel keeps building `npm run build`.
+#
+# Runs on every push to main and by hand (Actions → Deploy static site → Run workflow, with an
+# optional dry run). Every publish in the CMS starts it too: the database asks GitHub for a
+# workflow_dispatch with a token kept in Supabase Vault
+# (supabase/migrations/20261209120000_cms_static_deploy.sql). A publish less than 30 s after the
+# last request joins that request's run, so the CMS is read at least 60 s after the job starts
+# (scripts/deploy/settle.sh).
+#
+# Before anything is uploaded, in this order: the deployment script tests, the type check, the
+# static export (`npm run build:export`: mandatory CMS sync, placeholder checks, Next.js build,
+# export checks) and the export checks again. Any failure stops the run.
+#
+# Build-only vs deploy (scripts/deploy/deploy-mode.sh):
+#   - no Hostinger setting at all       → build-only: the site is built and checked, nothing uploaded
+#   - some but not all settings         → the run fails
+#   - all settings but empty pins       → the run fails (scripts/deploy/hostinger-pins.sh, from hPanel)
+#   - all settings and pins, on main    → deploy
+#
+# Repository settings (Settings → Secrets and variables → Actions):
+#   variables: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (already set),
+#              NEXT_PUBLIC_SITE_URL (optional, defaults to https://dr-osmanshaker.com),
+#              HOSTINGER_DOCUMENT_ROOT
+#   secrets:   HOSTINGER_SSH_HOST, HOSTINGER_SSH_PORT, HOSTINGER_SSH_USER, HOSTINGER_SSH_KEY
+#              (a key made for this website only)
+#
+# Search engines: NEXT_PUBLIC_ALLOW_INDEXING stays "false" (noindex, robots Disallow) until the
+# launch is approved; changing it is a reviewed change to this file, and the placeholder check
+# then stops the build while CMS placeholders remain.
+
+name: Deploy static site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: rsync lists what it would change and uploads nothing (deploy mode only)"
+        type: boolean
+        default: false
+
+# One run at a time. A run in progress is never cancelled (an upload must not stop half way);
+# runs that arrive meanwhile wait, and several waiting runs collapse into the newest one.
+concurrency:
+  group: deploy-static
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # The first run downloads every CMS photo and video (~190 MB); later runs reuse the cache.
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      # Not indexed until the launch is approved (see the header).
+      NEXT_PUBLIC_ALLOW_INDEXING: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      # First: the CMS is read at least 60 s after this moment (see "Let CMS publishing settle").
+      - name: Record when this run started
+        run: echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # Only whether each setting exists reaches this step, never a value.
+      - name: Decide build-only or deploy
+        id: mode
+        env:
+          HAS_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST != '' }}
+          HAS_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT != '' }}
+          HAS_SSH_USER: ${{ secrets.HOSTINGER_SSH_USER != '' }}
+          HAS_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY != '' }}
+          HAS_DOCUMENT_ROOT: ${{ vars.HOSTINGER_DOCUMENT_ROOT != '' }}
+          DEPLOY_REF: ${{ github.ref }}
+        run: bash scripts/deploy/deploy-mode.sh
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test the deployment scripts
+        run: npm run test:deploy
+
+      # Photos and videos already prepared by earlier runs (scripts/cms-sync.mjs reuses them only
+      # when the upload is unchanged and every file is intact).
+      - name: Restore the CMS media cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            public/media/cms-*
+            .cache/cms-sync-media.json
+          key: cms-media-${{ github.run_id }}
+          restore-keys: |
+            cms-media-
+
+      - name: Type check
+        run: npm run typecheck
+
+      # Publishes joined to this run's request (less than 30 s after it) must be in the build.
+      - name: Let CMS publishing settle
+        run: bash scripts/deploy/settle.sh
+
+      - name: Build the static export
+        id: build
+        run: npm run build:export
+
+      # Only an optimisation: a cache that already exists for these files, or a cache service
+      # problem, never stops the run.
+      - name: Save the CMS media cache
+        if: always() && hashFiles('.cache/cms-sync-media.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            public/media/cms-*
+            .cache/cms-sync-media.json
+          key: cms-media-${{ hashFiles('.cache/cms-sync-media.json') }}
+
+      - name: Check the export
+        run: npm run verify:export
+
+      - name: Show the upload plan
+        run: bash scripts/deploy/deploy-release.sh --plan out
+
+      # Before any SSH key is used: the document root must be exactly the approved one.
+      - name: Validate the document root
+        if: steps.mode.outputs.mode == 'deploy'
+        env:
+          HOSTINGER_DOCUMENT_ROOT: ${{ vars.HOSTINGER_DOCUMENT_ROOT }}
+        run: bash scripts/deploy/validate-document-root.sh
+
+      - name: Deploy to Hostinger
+        id: deploy
+        if: steps.mode.outputs.mode == 'deploy'
+        env:
+          HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          HOSTINGER_SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          HOSTINGER_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          HOSTINGER_DOCUMENT_ROOT: ${{ vars.HOSTINGER_DOCUMENT_ROOT }}
+          DEPLOY_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+        run: bash scripts/deploy/deploy-release.sh out
+
+      - name: Summary
+        if: always()
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          BUILD: ${{ steps.build.outcome }}
+          DEPLOY: ${{ steps.deploy.outcome }}
+        run: |
+          version="$(node -e 'try { console.log(require("./out/cms-build.json").contentVersion) } catch { console.log("-") }')"
+          {
+            echo "### Static site"
+            echo "- mode: ${MODE:-not decided}"
+            echo "- build: ${BUILD:-not run}"
+            echo "- deploy: ${DEPLOY:-skipped}"
+            echo "- CMS content version: ${version}"
+          } >> "$GITHUB_STEP_SUMMARY"

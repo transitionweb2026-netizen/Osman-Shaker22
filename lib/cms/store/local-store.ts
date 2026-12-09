@@ -363,6 +363,15 @@ export class LocalStore implements CmsStore {
     return this.data.version;
   }
 
+  // The local demo never reaches the website.
+  async staticDeployStatus() {
+    return "not-installed" as const;
+  }
+
+  async requestStaticDeploy(): Promise<{ outcome: string; detail: string | null }> {
+    throw new CmsError("The local demo does not update the website.");
+  }
+
   // ---- media -------------------------------------------------------------------
 
   private allContent(): { table: string; id: string; label: string; draft: Json; published: Json | null }[] {

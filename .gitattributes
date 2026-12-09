@@ -1,0 +1,2 @@
+# Shell scripts run with bash (GitHub Actions, Git Bash): always LF, also on Windows checkouts.
+*.sh text eol=lf

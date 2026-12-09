@@ -45,7 +45,8 @@ export function pageMetadata({
       canonical: localeHref(locale, path),
       languages: {
         ...Object.fromEntries(locales.map((l) => [l, localeHref(l, path)])),
-        "x-default": path ? localeHref("en", path) : "/",
+        // The English page, also for the homepage: `/` is a noindex language chooser.
+        "x-default": localeHref("en", path),
       },
     },
     openGraph: {
@@ -56,13 +57,14 @@ export function pageMetadata({
       description,
       locale: localeSettings[locale].ogLocale,
       alternateLocale: locales.filter((l) => l !== locale).map((l) => localeSettings[l].ogLocale),
-      images: [{ url: ogImage.url, width: 1200, height: 630, alt: ogImage.alt }],
+      images: [{ url: ogImage.url, width: 1200, height: 630, alt: ogImage.alt, ...(/\.jpe?g$/i.test(ogImage.url) ? { type: "image/jpeg" } : {}) }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage.url],
+      // Same image and the same alt text as Open Graph (twitter:image:alt)
+      images: [{ url: ogImage.url, alt: ogImage.alt }],
     },
   };
 }

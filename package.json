@@ -8,6 +8,9 @@
     "prebuild": "node scripts/prebuild.mjs",
     "build": "next build",
     "postbuild": "node scripts/fix-export-segments.mjs",
+    "build:export": "node scripts/build-static-export.mjs",
+    "verify:export": "node scripts/verify-static-export.mjs",
+    "test:deploy": "node --experimental-strip-types --test scripts/deploy/*.test.mjs",
     "start": "next start",
     "preview": "next start -p 3006",
     "lint": "eslint",
@@ -15,6 +18,7 @@
     "images": "node scripts/optimize-images.mjs",
     "cms:sync": "node scripts/cms-sync.mjs",
     "og": "node scripts/generate-social-images.mjs",
+    "brand": "node scripts/generate-brand-assets.mjs",
     "check:content": "node scripts/check-placeholders.mjs"
   },
   "dependencies": {

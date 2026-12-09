@@ -143,7 +143,56 @@ The interface and the publishing rules are the same as when connected.
 | `npm run cms:sync` | Saves the published content (and the media it uses) as the fallback snapshot. |
 | `npm run cms:sync -- --reset` | Back to the bundled content (removes the snapshot and synced media). |
 | `npm run cms:sync -- --from-file site.json` | Uses a saved `cms_published_site()` result (offline tests). |
+| `npm run cms:sync -- --strict` | As `cms:sync`, but an empty CMS or malformed content also stops it (used by `build:export`). |
+| `npm run build:export` | The public website as static files in `out/` for Hostinger (see below). |
+| `npm run verify:export` | Checks `out/` again (routes, metadata, media, robots, sitemap, no server-only files or secrets). |
 | `npm run check:content` | Lists placeholders (from the snapshot when one exists) and launch settings. |
+
+`cms:sync` keeps a record of what it made for each published file (`.cache/cms-sync-media.json`, not committed). A file whose upload is unchanged and whose resized copies are still in `public/media` is not downloaded again.
+
+**Personal data on photos.** Three certificate uploads show personal data (birth place and date, one national ID). `scripts/media-redactions.mjs` lists, per upload id, the boxes that cover it; `cms:sync` fills them before making any resized copy (on every machine and in CI), and `verify:export` fails if any exported width of those photos is not covered. This does not change the uploads in Supabase Storage, which the CMS on Vercel still shows. Once each certificate uses a new, already-redacted upload in the CMS (published), remove its old id from that file; the old upload is then no longer public and can be deleted from the media library.
+
+## Static export (Hostinger)
+
+`npm run build:export` (scripts/build-static-export.mjs) builds the public website as static files; `npm run build` (Vercel: website server and CMS) is not affected.
+
+1. The public address is `NEXT_PUBLIC_SITE_URL`, by default `https://dr-osmanshaker.com` (https origin required).
+2. `out/` is deleted first: a failed run never leaves something to deploy.
+3. `cms:sync --strict` pulls the published content and its files. Any failure stops the build; the snapshot must be from this run.
+4. The route files in `app/admin`, `app/api` and `app/cms-media` (CMS, revalidation, runtime media) are renamed to `*.static-export-hidden` for the build and renamed back afterwards, also on failure. The list is written to `.static-export-hidden.json` first; after a crash, `npm run build:export -- --restore` puts everything back.
+5. `next build` runs with `STATIC_EXPORT=1` (`output: "export"`, full type check). Pages render the synced snapshot, with CMS photos and videos as files under `/media`.
+6. `out/.htaccess` (folders with `index.html`, `/ar/about` → `/ar/about/` and `/en/index.html` → `/en/` as absolute https redirects, `www` → apex, 404 page, cache and security headers, `X-Robots-Tag: noindex` on the navigation data `.txt` files and `/cms-build.json`) and `out/_next/static/.htaccess` (one-year cache for hashed files) are written.
+7. `verify:export` checks the result.
+
+Stop `npm run dev` first (the script checks). HTTPS is forced by Hostinger's own setting, not by the `.htaccess`. Indexing follows `NEXT_PUBLIC_ALLOW_INDEXING`; with `true`, the placeholder check stops the build while placeholders remain. Only this export can be indexed: the server build on Vercel (CMS and preview copy of the pages) is always `noindex` with `X-Robots-Tag: noindex, nofollow`, whatever that variable says (`lib/site-url.ts`, `next.config.ts`).
+
+### Deployment (GitHub Actions → Hostinger)
+
+`.github/workflows/deploy-static.yml` runs on every push to `main` and by hand (with an optional dry run); one run at a time, never cancelled half way. In order: `npm run test:deploy`, type check, `build:export`, `verify:export`, the upload plan, then (deploy mode only) the document root check and the upload. Indexing stays `false` in the workflow.
+
+- **Build-only** while no Hostinger setting exists; a partial configuration, or empty pins, fails the run.
+- **Pins** (`scripts/deploy/hostinger-pins.sh`, reviewed in a commit): the sha256 of the document root path and the server's SSH host key fingerprint, both read in hPanel. The path itself is not committed (public repository).
+- **Settings**: secrets `HOSTINGER_SSH_HOST`, `HOSTINGER_SSH_PORT`, `HOSTINGER_SSH_USER`, `HOSTINGER_SSH_KEY`; variable `HOSTINGER_DOCUMENT_ROOT` (must be exactly `/home/<account>/domains/dr-osmanshaker.com/public_html` and match the pinned hash).
+- **Upload** (`scripts/deploy/deploy-release.sh`): host key checked against the pin (no trust on first use), the folder checked on the server, then rsync in three phases: assets, pages and data, `/.htaccess` last. Nothing is ever deleted on the server (no `--delete`).
+
+`npm run test:deploy` tests the scripts with stand-ins for ssh/rsync (no network), the workflow's configuration and the CMS status logic.
+
+### Publishing → static website (`supabase/migrations/20261209120000_cms_static_deploy.sql`)
+
+```
+Publish in the CMS
+   → cms_site_state.content_changed_at changes
+   → trigger cms_request_site_build        → Vercel refresh (unchanged, see "Live updates")
+   → trigger cms_static_deploy_on_publish  → pg_net → GitHub workflow_dispatch (deploy-static.yml, main)
+   → the workflow builds from the published content and uploads it (or build-only)
+   → https://dr-osmanshaker.com/cms-build.json shows the new contentVersion
+```
+
+- **Token**: Vault secret `github_deploy_token`, a fine-grained token for `transitionweb2026-netizen/Osman-Shaker22` only, with *Actions: Read and write* and nothing else. Read when needed; never stored elsewhere or returned. Repository, workflow and branch are fixed in the SQL. No token: nothing is sent, publishing works as before.
+- **Duplicates**: a publish within 30 s of the last request GitHub has not refused joins it (the workflow reads the CMS at least 60 s after its job starts: `scripts/deploy/settle.sh`); concurrent publishes decide one at a time; at most 60 requests per hour; GitHub keeps one running and one waiting run.
+- **Status** (CMS → Publishing → "Public website"): `cms_static_deploy_status()` (members only) gives the token state, the latest request with GitHub's answer, and the workflow's latest runs (read through the same token, at most every 15 s). The website counts as updated **only** when its own `/cms-build.json` shows the latest publish; an accepted request or a finished run never does. `/cms-build.json` is readable from other origins (CORS `*`, no cookies, `no-store`) for this purpose only.
+- **"Update the website now"** (`cms_static_deploy_request()`, members only) appears after a failure; same limits as a publish.
+- **Not applied automatically.** Run the file in the SQL editor of this project only (it refuses other projects), then add the Vault secret. `supabase/tests/static-deploy.test.mjs` runs all the migrations on a local PGlite database (see its header).
 
 ## Live updates
 

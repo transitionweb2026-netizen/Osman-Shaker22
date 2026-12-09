@@ -1,5 +1,6 @@
 import type { CatalogKey, DocumentKey } from "../model";
 import type { Json, Label } from "../schema";
+import type { StaticDeployStatus } from "../static-deploy";
 
 /** never published / published and unchanged / published with unpublished edits */
 export type RecordStatus = "draft" | "published" | "changed";
@@ -138,6 +139,15 @@ export interface CmsStore {
   contentStatus(): Promise<ContentStatusRow[]>;
   /** When published content last changed (compared with the live site's build). */
   contentVersion(): Promise<string | null>;
+
+  // Static public website (Hostinger), deployed by GitHub Actions after each publish
+  /**
+   * What was asked of GitHub and its latest runs; "not-installed" until the database migration
+   * 20261209120000_cms_static_deploy.sql is applied. `refresh` also asks GitHub for its latest runs.
+   */
+  staticDeployStatus(options?: { refresh?: boolean }): Promise<StaticDeployStatus | "not-installed">;
+  /** Asks GitHub to deploy the latest published content now (same limits as a publish). */
+  requestStaticDeploy(): Promise<{ outcome: string; detail: string | null }>;
 
   // Media
   listMedia(query: MediaQuery): Promise<Page<MediaRecord>>;

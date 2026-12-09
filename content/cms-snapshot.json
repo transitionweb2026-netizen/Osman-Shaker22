@@ -1,7 +1,7 @@
 {
   "enabled": true,
-  "syncedAt": "2026-12-01T10:17:45.289Z",
-  "version": "2026-11-30T15:18:43.780972+00:00",
+  "syncedAt": "2026-12-08T16:14:38.039Z",
+  "version": "2026-12-07T10:26:04.116856+00:00",
   "documents": {
     "home.faq": {
       "title": {
@@ -28,30 +28,30 @@
     },
     "home.seo": {
       "title": {
-        "ar": "د. عثمان شاكر — رعاية مرضى الأورام",
-        "en": "Dr. Othman Shaker — Oncology Care"
+        "ar": "د. عثمان شاكر — جراحة عامة وجراحة الأورام وجراحة المناظير",
+        "en": "Dr. Othman Shaker — General, Oncologic & Laparoscopic Surgery"
       },
       "ogImage": {
         "ar": "/og/og-ar.jpg",
         "en": "/og/og-en.jpg"
       },
       "ogImageAlt": {
-        "ar": "د. عثمان شاكر — رعاية مرضى الأورام",
-        "en": "Dr. Othman Shaker — Oncology care"
+        "ar": "د. عثمان شاكر — جراحة عامة وجراحة الأورام وجراحة المناظير",
+        "en": "Dr. Othman Shaker — General, Oncologic & Laparoscopic Surgery"
       },
       "description": {
-        "ar": "رعاية متخصصة لمرضى الأورام تقوم على التواصل الواضح والتخطيط العلاجي الفردي. تعرّف على التخصصات والعلاجات وما يمكنك توقعه.",
-        "en": "Thoughtful oncology care with clear communication and individualized treatment planning. Learn about specialties, treatments and what to expect."
+        "ar": "رعاية جراحية متخصصة في الجراحة العامة وجراحة الأورام وجراحة المناظير، بتشخيص دقيق وخطة علاج واضحة لكل مريض. تعرّف على الخدمات وما يمكنك توقعه.",
+        "en": "Specialized general, oncologic and laparoscopic surgery, with accurate diagnosis and a clear plan for every patient. Learn about the services and what to expect."
       }
     },
     "about.seo": {
       "title": {
-        "ar": "عن د. عثمان شاكر — طب الأورام",
-        "en": "About Dr. Othman Shaker — Oncology"
+        "ar": "عن د. عثمان شاكر — جراحة عامة وجراحة الأورام وجراحة المناظير",
+        "en": "About Dr. Othman Shaker — General, Oncologic & Laparoscopic Surgery"
       },
       "description": {
-        "ar": "تعرّف على نهج د. عثمان شاكر في رعاية مرضى الأورام، ومجالات اهتمامه، ومسيرته المهنية، وفلسفته في الرعاية.",
-        "en": "Dr. Othman Shaker's approach to oncology care, areas of focus, professional journey and philosophy of care."
+        "ar": "تعرّف على د. عثمان شاكر: مؤهلاته وخبراته في الجراحة العامة وجراحة الأورام وجراحة المناظير، ومسيرته المهنية، وفلسفته في الرعاية.",
+        "en": "Meet Dr. Othman Shaker: his training and experience in general, oncologic and laparoscopic surgery, his professional journey and his philosophy of care."
       }
     },
     "home.hero": {
@@ -231,8 +231,8 @@
         "en": "Educational Videos — Dr. Othman Shaker"
       },
       "description": {
-        "ar": "فيديوهات قصيرة وواضحة عن رعاية الأورام والعلاجات والحياة اليومية، للمرضى وعائلاتهم.",
-        "en": "Short, clear videos about cancer care, treatments and everyday wellbeing, for patients and families."
+        "ar": "فيديوهات توعوية قصيرة من د. عثمان شاكر عن الجراحة العامة وجراحة الأورام وجراحة المناظير، للمرضى وعائلاتهم.",
+        "en": "Short educational videos from Dr. Othman Shaker on general, oncologic and laparoscopic surgery, for patients and their families."
       }
     },
     "about.intro": {
@@ -574,8 +574,8 @@
         "en": "Articles — Dr. Othman Shaker"
       },
       "description": {
-        "ar": "مقالات واضحة وعملية عن رعاية الأورام والعلاجات والحياة اليومية، للمرضى وعائلاتهم.",
-        "en": "Clear, practical articles about cancer care, treatments and everyday wellbeing, for patients and families."
+        "ar": "مقالات طبية عن الجراحة العامة وجراحة الأورام وجراحة المناظير، تساعدك على فهم حالتك وخيارات العلاج المتاحة.",
+        "en": "Medical articles on general, oncologic and laparoscopic surgery that help you understand your condition and the treatment options."
       }
     },
     "contact.form": {
@@ -872,12 +872,12 @@
     },
     "services.seo": {
       "title": {
-        "ar": "خدمات علاج الأورام — د. عثمان شاكر",
-        "en": "Oncology Services — Dr. Othman Shaker"
+        "ar": "الخدمات الجراحية — د. عثمان شاكر",
+        "en": "Surgical Services — Dr. Othman Shaker"
       },
       "description": {
-        "ar": "التخصصات الطبية وعلاجات الأورام والرعاية المستمرة بشرح واضح، من الاستشارة الأولى وحتى المتابعة طويلة المدى.",
-        "en": "Medical specialties, cancer treatments and ongoing care, explained clearly — from the first consultation to long-term follow-up."
+        "ar": "خدمات الجراحة العامة وجراحة الأورام وجراحة المناظير بشرح واضح لكل حالة، من الاستشارة الأولى وحتى المتابعة بعد الجراحة.",
+        "en": "General, oncologic and laparoscopic surgery services, explained clearly for each case — from the first consultation to follow-up after surgery."
       }
     },
     "articles.hero": {
@@ -1270,8 +1270,8 @@
           }
         ],
         "address": {
-          "ar": "86 شارع أحمد الزمر، امتداد ذاكر حسين، أمام مستشفى النهار الوفاء والأمل، أعلى سهم للأجهزة الإلكترونية، مدينة نصر، القاهرة",
-          "en": "86 Ahmed El-Zomor St., Zaker Hussein extension, opposite Al-Nahar Al-Wafaa Wal-Amal Hospital, above Sahm Electronics, Nasr City, Cairo"
+          "ar": "86 شارع أحمد الزمر، امتداد ذاكر حسين، أمام مستشفى النهار الوفاء والأمل، أعلى معرض سهم للأجهزة الكهربائية، مدينة نصر، القاهرة",
+          "en": "86 Ahmed El-Zomor St., Zaker Hussein extension, opposite Al-Nahar Al-Wafaa Wal-Amal Hospital, above the Sahm electrical appliances showroom, Nasr City, Cairo"
         },
         "feeLabel": {
           "ar": "سعر الكشف",
@@ -1358,8 +1358,8 @@
         "hematologic"
       ],
       "description": {
-        "ar": "خمسة مجالات في رعاية الأورام، وتجد القائمة الكاملة بالتفاصيل في صفحة الخدمات.",
-        "en": "Five areas of oncology care. The full catalog, with detailed information, is on the Services page."
+        "ar": "أبرز مجالات الجراحة العامة وجراحة الأورام وجراحة المناظير، وتجد القائمة الكاملة بالتفاصيل في صفحة الخدمات.",
+        "en": "Key areas of general, oncologic and laparoscopic surgery. The full list, with detailed information, is on the Services page."
       }
     },
     "articles.settings": {
@@ -1379,12 +1379,12 @@
         "en": "Dr. Othman Shaker"
       },
       "specialty": {
-        "ar": "طب الأورام",
-        "en": "Oncology"
+        "ar": "جراحة عامة وجراحة الأورام وجراحة المناظير",
+        "en": "General, Oncologic & Laparoscopic Surgery"
       },
       "description": {
-        "ar": "رعاية متخصصة في طب الأورام تقوم على الشرح الواضح والاهتمام الفردي والدعم المستمر، من الاستشارة الأولى وحتى المتابعة.",
-        "en": "Thoughtful oncology care built on clear explanations, individual attention and steady support — from the first consultation to follow-up."
+        "ar": "رعاية متخصصة في جراحة عامة وجراحة الأورام وجراحة المناظير تقوم على الشرح الواضح والاهتمام الفردي والدعم المستمر، من الاستشارة الأولى وحتى المتابعة.",
+        "en": "Specialized care in general, oncologic and laparoscopic surgery, built on clear explanations, individual attention and steady support — from the first consultation to follow-up."
       }
     },
     "shared.introVideo": {
@@ -4461,6 +4461,78 @@
           },
           "isPlaceholder": true
         }
+      },
+      {
+        "slug": "milestone-5",
+        "content": {
+          "title": {
+            "ar": "استشاري الجراحة العامة وجراحة الأورام وجراحة المناظير",
+            "en": "Consultant of General Surgery, Surgical Oncology, and Laparoscopic Surgery"
+          },
+          "period": {
+            "ar": "حاليًا",
+            "en": "Currently"
+          },
+          "organization": {
+            "ar": "مستشفيات الشرطة",
+            "en": "Police Hospitals"
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "milestone-6",
+        "content": {
+          "title": {
+            "ar": "عضو جمعية الجراحين المصرية ",
+            "en": "Member of the Egyptian Society of Surgeons."
+          },
+          "period": {
+            "ar": "حاليًا",
+            "en": "Currently"
+          },
+          "organization": {
+            "ar": "جمعية الجراحين المصرية",
+            "en": "Egyptian Society of Surgeons"
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "milestone-7",
+        "content": {
+          "title": {
+            "ar": "عضوية الجمعية المصرية لجراحات منظار البطن",
+            "en": "Membership in the Egyptian Society of Laparoscopic Surgery."
+          },
+          "period": {
+            "ar": "حاليًا",
+            "en": "Currently"
+          },
+          "organization": {
+            "ar": "الجمعية المصرية لجراحات منظار البطن",
+            "en": "Egyptian Society of Laparoscopic Surgery"
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "milestone-8",
+        "content": {
+          "title": {
+            "ar": "عضو المجلس العلمي للجراحة بالبورد المصري",
+            "en": "Member of the Scientific Council of Surgery at the Egyptian Board."
+          },
+          "period": {
+            "ar": "حاليًا",
+            "en": "Currently"
+          },
+          "organization": {
+            "ar": "البورد المصري",
+            "en": "Egyptian Board"
+          },
+          "isPlaceholder": true
+        }
       }
     ],
     "certificates": [
@@ -4539,6 +4611,177 @@
           },
           "isPlaceholder": true
         }
+      },
+      {
+        "slug": "certificate-5",
+        "content": {
+          "image": {
+            "alt": {
+              "ar": "جامعة القاهرة",
+              "en": " Cairo University"
+            },
+            "src": "/media/cms-b8788679-1fc4-4e59-8715-b73719915731",
+            "assetId": "b8788679-1fc4-4e59-8715-b73719915731",
+            "isPlaceholder": false
+          },
+          "title": {
+            "ar": "شهادة إتمام دورة التقنيات المتقدمة للجراحة المفتوحة ",
+            "en": "Certificate of Completion in Advanced Open Surgical Techniques "
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "certificate-6",
+        "content": {
+          "image": {
+            "alt": {
+              "ar": "جامعة القاهرة",
+              "en": "Cairo University"
+            },
+            "src": "/media/cms-66e09205-cb92-4720-ba1e-e50798f6aa72",
+            "assetId": "66e09205-cb92-4720-ba1e-e50798f6aa72",
+            "isPlaceholder": false
+          },
+          "title": {
+            "ar": "شهادة إتمام الدورة المتقدمة في جراحة تكميم المعدة بالمنظار",
+            "en": "Certificate of Completion in Advanced Laparoscopic Sleeve Gastrectomy "
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "certificate-7",
+        "content": {
+          "image": {
+            "alt": {
+              "ar": "بتنظيم جمعية الإسكندرية للمناظير",
+              "en": "Organized by the Alexandria Endoscopy Association."
+            },
+            "src": "/media/cms-ce74ccc1-a6dc-43d7-8630-faa4c512865f",
+            "assetId": "ce74ccc1-a6dc-43d7-8630-faa4c512865f",
+            "isPlaceholder": false
+          },
+          "title": {
+            "ar": "شهادة إتمام التدريب العملي في جراحات القولون والمستقيم بالمنظار",
+            "en": "Certificate of Completion in Laparoscopic Colorectal Surgery Practical Session"
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "certificate-8",
+        "content": {
+          "image": {
+            "alt": {
+              "ar": "كيغالي، رواندا، عام 2024.",
+              "en": "Kigali, Rwanda, in 2024."
+            },
+            "src": "/media/cms-db818f5f-8ef4-4a05-8207-ffbda9fe6153",
+            "assetId": "db818f5f-8ef4-4a05-8207-ffbda9fe6153",
+            "isPlaceholder": false
+          },
+          "title": {
+            "ar": "شهادة التدريب المكثف في جراحات القولون والمستقيم طفيفة التوغل – IRCAD Africa",
+            "en": "Certificate of Intensive Training in Minimally Invasive Colorectal Surgery – IRCAD Africa"
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "certificate-9",
+        "content": {
+          "image": {
+            "alt": {
+              "ar": "الجمعيه المصريه للجراحين",
+              "en": "Egyptian Society of Surgeons"
+            },
+            "src": "/media/cms-a912cdcd-4078-4e65-afb1-3853337e3307",
+            "assetId": "a912cdcd-4078-4e65-afb1-3853337e3307",
+            "isPlaceholder": false
+          },
+          "title": {
+            "ar": "شهادة المشاركة في المؤتمر السنوي الـ33 للجمعية المصرية للجراحين",
+            "en": "Certificate of Participation in the 33rd Annual Meeting of the Egyptian Society of Surgeons"
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "certificate-10",
+        "content": {
+          "image": {
+            "alt": {
+              "ar": "المركز المصري للتدريب علي دعم الحياة عام 2017",
+              "en": "Egyptian Life Support Training Center, 2017"
+            },
+            "src": "/media/cms-5536ef17-7b75-4580-a49d-ab10dbb4d146",
+            "assetId": "5536ef17-7b75-4580-a49d-ab10dbb4d146",
+            "isPlaceholder": false
+          },
+          "title": {
+            "ar": "شهادة حضور دورة دعم الحياة المتقدم في حالات الإصابات (ATLS)",
+            "en": "Certificate of Attendance in Advanced Trauma Life Support (ATLS)"
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "certificate-11",
+        "content": {
+          "image": {
+            "alt": {
+              "ar": " رابطة جراحي المناظير بالإسكندرية",
+              "en": "Alexandria Endoscopy Association (ALEXEA)"
+            },
+            "src": "/media/cms-b8788679-1fc4-4e59-8715-b73719915731",
+            "assetId": "b8788679-1fc4-4e59-8715-b73719915731",
+            "isPlaceholder": false
+          },
+          "title": {
+            "ar": "شهادة حضور ورشة عمل جراحات القولون والمستقيم بالمنظار ",
+            "en": "Certificate of Attendance in Laparoscopic Colorectal Surgery Workshop"
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "certificate-12",
+        "content": {
+          "image": {
+            "alt": {
+              "ar": "بتنظيم رابطة جراحي المناظير بالإسكندرية",
+              "en": "Organized by the Alexandria Endoscopy Association (ALEXEA)."
+            },
+            "src": "/media/cms-9ff0b1c4-1863-48b6-8501-0e1300c4edc9",
+            "assetId": "9ff0b1c4-1863-48b6-8501-0e1300c4edc9",
+            "isPlaceholder": false
+          },
+          "title": {
+            "ar": "شهادة إتمام ورشة عمل جراحات أورام الجهاز الهضمي العلوي بالمنظار",
+            "en": "Certificate of Completion in Laparoscopic Upper GI Oncology Workshop"
+          },
+          "isPlaceholder": true
+        }
+      },
+      {
+        "slug": "certificate-13",
+        "content": {
+          "image": {
+            "alt": {
+              "ar": "رابطة جراحي المناظير بالإسكندرية",
+              "en": "Alexandria Endoscopy Association (ALEXEA)"
+            },
+            "src": "/media/cms-49bb34cb-fad9-41bd-a866-e377d2f4ebe4",
+            "assetId": "49bb34cb-fad9-41bd-a866-e377d2f4ebe4",
+            "isPlaceholder": false
+          },
+          "title": {
+            "ar": "شهادة حضور ورشة عمل جراحات أورام الجهاز الهضمي العلوي بالمنظار",
+            "en": "Certificate of Attendance in Laparoscopic Upper GI Oncology Workshop "
+          },
+          "isPlaceholder": true
+        }
       }
     ]
   },
@@ -4609,9 +4852,22 @@
     "careerMilestones \"specialty-training\"",
     "careerMilestones \"advanced-qualifications\"",
     "careerMilestones \"current-practice\"",
+    "careerMilestones \"milestone-5\"",
+    "careerMilestones \"milestone-6\"",
+    "careerMilestones \"milestone-7\"",
+    "careerMilestones \"milestone-8\"",
     "certificates \"certificate-1\"",
     "certificates \"certificate-2\"",
     "certificates \"certificate-3\"",
-    "certificates \"certificate-4\""
+    "certificates \"certificate-4\"",
+    "certificates \"certificate-5\"",
+    "certificates \"certificate-6\"",
+    "certificates \"certificate-7\"",
+    "certificates \"certificate-8\"",
+    "certificates \"certificate-9\"",
+    "certificates \"certificate-10\"",
+    "certificates \"certificate-11\"",
+    "certificates \"certificate-12\"",
+    "certificates \"certificate-13\""
   ]
 }

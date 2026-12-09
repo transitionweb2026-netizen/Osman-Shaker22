@@ -28,7 +28,7 @@ async function syntheticUpload(id, format = "jpeg") {
 
 const webp = (input, width) => sharp(input).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 72, effort: 5 }).toBuffer();
 
-test("every box lies inside its photo, and each photo has its own fingerprint", () => {
+test("every box lies inside its photo, and each set of boxes has its own fingerprint", () => {
   assert.ok(IDS.length >= 1);
   for (const id of IDS) {
     assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
@@ -39,7 +39,11 @@ test("every box lies inside its photo, and each photo has its own fingerprint", 
     }
     assert.match(redactionFingerprint(id), /^[0-9a-f]{16}$/);
   }
-  assert.equal(new Set(IDS.map(redactionFingerprint)).size, IDS.length);
+  // A redacted copy uploaded again (a new id) shares its original's boxes, and so its fingerprint;
+  // different boxes always give different fingerprints.
+  const boxSet = (id) => JSON.stringify([MEDIA_REDACTIONS[id].width, MEDIA_REDACTIONS[id].height, MEDIA_REDACTIONS[id].boxes.map(({ box }) => box)]);
+  assert.equal(new Set(IDS.map(redactionFingerprint)).size, new Set(IDS.map(boxSet)).size);
+  for (const a of IDS) for (const b of IDS) assert.equal(redactionFingerprint(a) === redactionFingerprint(b), boxSet(a) === boxSet(b), `${a} / ${b}`);
   assert.equal(redactionFingerprint("00000000-0000-0000-0000-000000000000"), undefined, "photos without boxes have no fingerprint");
 });
 

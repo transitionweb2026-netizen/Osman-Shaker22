@@ -5,9 +5,9 @@
  *   - scripts/verify-static-export.mjs checks every exported width of these photos and fails
  *     the export if a box is not filled.
  *
- * This does NOT change the uploads in Supabase Storage: until a redacted copy replaces an upload
- * in the CMS, the CMS (Vercel) and the Storage address still show the original. Once the CMS uses
- * a new, already-redacted upload (a new id), the old entry can be removed from this list.
+ * This does NOT change the uploads in Supabase Storage. On 2026-12-09 the three certificates
+ * below were replaced in the CMS by redacted copies (new ids, listed too); the original uploads
+ * are no longer published, so Storage and the CMS on Vercel no longer serve them publicly.
  *
  * Boxes are [left, top, right, bottom], inclusive, in the pixels of the upload after its EXIF
  * rotation (width × height below). They cover the values only, never the printed labels.
@@ -17,35 +17,46 @@ import { createHash } from "node:crypto";
 /** The colour of every box (dark grey, like a marker over paper). */
 export const REDACTION_FILL = Object.freeze({ r: 47, g: 47, b: 47 });
 
+const CERTIFICATE_2 = {
+  label: "certificate-2 (Benha University M.D.)",
+  width: 1149,
+  height: 1600,
+  boxes: [
+    { field: "place of birth", box: [208, 473, 346, 501] },
+    { field: "date of birth", box: [621, 484, 733, 512] },
+    { field: "national ID number", box: [713, 526, 879, 554] },
+  ],
+};
+const CERTIFICATE_1 = {
+  label: "certificate-1 (Al-Azhar University master's degree)",
+  width: 1600,
+  height: 1152,
+  boxes: [
+    { field: "place of birth", box: [950, 592, 1076, 631] },
+    { field: "year of birth", box: [796, 592, 851, 616] },
+  ],
+};
+const CERTIFICATE_4 = {
+  label: "certificate-4 (Mansoura University MBBCh)",
+  width: 1153,
+  height: 1600,
+  boxes: [
+    { field: "place of birth", box: [645, 480, 893, 522] },
+    { field: "date of birth", box: [448, 480, 580, 522] },
+  ],
+};
+
 export const MEDIA_REDACTIONS = Object.freeze({
-  "c3728345-f96b-4865-9438-fed9b0e501f7": {
-    label: "certificate-2 (Benha University M.D.)",
-    width: 1149,
-    height: 1600,
-    boxes: [
-      { field: "place of birth", box: [208, 473, 346, 501] },
-      { field: "date of birth", box: [621, 484, 733, 512] },
-      { field: "national ID number", box: [713, 526, 879, 554] },
-    ],
-  },
-  "4b905d65-a949-4bc4-af4d-143c203acee5": {
-    label: "certificate-1 (Al-Azhar University master's degree)",
-    width: 1600,
-    height: 1152,
-    boxes: [
-      { field: "place of birth", box: [950, 592, 1076, 631] },
-      { field: "year of birth", box: [796, 592, 851, 616] },
-    ],
-  },
-  "8c9557c5-a78c-4618-8a35-ec0343762508": {
-    label: "certificate-4 (Mansoura University MBBCh)",
-    width: 1153,
-    height: 1600,
-    boxes: [
-      { field: "place of birth", box: [645, 480, 893, 522] },
-      { field: "date of birth", box: [448, 480, 580, 522] },
-    ],
-  },
+  // The original uploads (no longer used by published content since 2026-12-09; kept so that
+  // restoring an older revision from the CMS history can never publish them uncovered).
+  "c3728345-f96b-4865-9438-fed9b0e501f7": CERTIFICATE_2,
+  "4b905d65-a949-4bc4-af4d-143c203acee5": CERTIFICATE_1,
+  "8c9557c5-a78c-4618-8a35-ec0343762508": CERTIFICATE_4,
+  // The redacted copies that replaced them in the CMS on 2026-12-09 (same pixels, boxes already
+  // filled): filling again changes nothing, and verify:export checks every exported width.
+  "15b3e72f-ebef-4d10-8246-66c21f18bba9": CERTIFICATE_2,
+  "3120f7a5-db4b-4d76-af91-f6ed935c9b6f": CERTIFICATE_1,
+  "1f029cd3-2fa3-4edc-8ccd-b69110fc2311": CERTIFICATE_4,
 });
 
 /**

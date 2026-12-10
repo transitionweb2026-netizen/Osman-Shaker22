@@ -1,18 +1,25 @@
 /**
- * Local development with the content published in the CMS, kept up to date.
+ * Local development with the content published in the CMS.
  *
  * `npm run dev`:
- *   1. pulls the published content (`scripts/cms-sync.mjs`) if it changed since the last sync;
- *   2. starts `next dev`;
- *   3. checks Supabase every few seconds and pulls again after each publish, so the open
- *      page reloads with the change. No build is needed while content is being written.
+ *   1. pulls the published content (`scripts/cms-sync.mjs`) if it changed since the last sync,
+ *      so the fallback snapshot (content/cms-snapshot.json) is current when work starts;
+ *   2. starts `next dev`.
+ *
+ * Pages read the published content live when they are rendered (lib/cms/published.ts), so a
+ * publish needs no build and no second sync, and open pages reload by themselves
+ * (components/layout/CmsLiveReload.tsx).
+ *
+ * Nothing here polls Supabase in the background. This script used to read the whole published
+ * content every 5 seconds for as long as it ran, only to see whether its version had changed:
+ * a server left running for days used most of the project's Supabase egress. Run
+ * `npm run cms:sync` (or restart `npm run dev`) to refresh the snapshot during a session, and
+ * stop the server when you are done.
  *
  * Without the Supabase settings it only starts `next dev` (bundled content, local demo).
  * `npm run dev:static` starts `next dev` alone. Extra arguments go to `next dev`,
  * e.g. `npm run dev -- -p 3001`. The default port is 3005 (not Next's 3000), so this site
  * keeps one address while other projects run on 3000.
- *
- * Open pages refresh by themselves after a publish (components/layout/CmsLiveReload.tsx).
  */
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
@@ -24,7 +31,6 @@ import { createClient } from "@supabase/supabase-js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const snapshotPath = path.join(root, "content", "cms-snapshot.json");
-const INTERVAL_MS = 5000;
 
 nextEnv.loadEnvConfig(root, true, { info() {}, error: console.error });
 
@@ -56,11 +62,10 @@ if (!url || !key) {
 } else {
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  /** Version of the content the site currently shows (from the last sync). */
-  let synced = await readFile(snapshotPath, "utf8")
+  /** Version of the content in the fallback snapshot (from the last sync). */
+  const synced = await readFile(snapshotPath, "utf8")
     .then((text) => JSON.parse(text).version ?? null)
     .catch(() => null);
-  let reachable = true;
 
   const publishedVersion = async () => {
     const { data, error } = await supabase.rpc("cms_published_site");
@@ -81,33 +86,21 @@ if (!url || !key) {
       });
     });
 
-  /** Pulls the published content when it differs from what the site shows. */
+  /** Pulls the published content once, when it differs from the last sync. */
   const check = async () => {
     let version;
     try {
       version = await publishedVersion();
     } catch (error) {
-      if (reachable) console.warn(`${tag} Could not reach Supabase (${error.message}). Retrying every ${INTERVAL_MS / 1000} s.`);
-      reachable = false;
+      console.warn(`${tag} Could not reach Supabase (${error.message}): the fallback snapshot stays as it was.`);
       return;
     }
-    if (!reachable) console.log(`${tag} Supabase reachable again.`);
-    reachable = true;
     if (!version || version === synced) return;
-    console.log(`${tag} New content published in the CMS, updating the site…`);
-    if (await sync()) {
-      synced = version;
-      console.log(`${tag} Done: refresh the page if it did not reload by itself.`);
-    }
+    console.log(`${tag} New content published in the CMS since the last sync, updating the snapshot…`);
+    if (await sync()) console.log(`${tag} Done.`);
   };
 
   await check();
   startNext();
-  console.log(`${tag} Watching the CMS: published changes appear here within ${INTERVAL_MS / 1000} seconds.`);
-
-  const loop = async () => {
-    await check();
-    setTimeout(loop, INTERVAL_MS);
-  };
-  setTimeout(loop, INTERVAL_MS);
+  console.log(`${tag} Pages read the published CMS content live. Nothing polls Supabase in the background: stop the server when you are done.`);
 }

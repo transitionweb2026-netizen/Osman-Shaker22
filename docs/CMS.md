@@ -19,9 +19,17 @@ site's `/cms-build.json` and says whether the site already shows everything publ
 
 **While writing content on your own computer**, run `npm run dev` and open
 `http://localhost:3005/ar/` (dashboard: `http://localhost:3005/admin/`; port 3005
-is fixed so other projects on 3000 are not confused with this site). It reads the
-published content every few seconds; open pages reload by themselves, also after
-the computer slept.
+is fixed so other projects on 3000 are not confused with this site). Pages read the
+published content through the local server's cache, which keeps each copy for 45
+seconds. The first request after that (a page, or one of its checks) makes the
+server read Supabase again: about every 45–49 seconds while a page stays open and
+visible, and not at all while nothing asks. An open page checks every few seconds
+while it is visible (the cache answers those checks) and reloads by itself within a
+minute of a publish, also after the computer slept. A hard refresh, and the
+developer tools' "Disable cache" option while they are open, make the server skip
+that cache: with "Disable cache" ticked, every check reads Supabase again, so leave
+it unticked. Stop `npm run dev` when you are done (nothing polls Supabase in the
+background).
 
 ## What can be edited
 
@@ -136,7 +144,7 @@ The interface and the publishing rules are the same as when connected.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Local site on `http://localhost:3005/` that follows the CMS; open pages reload by themselves after a publish (`scripts/dev.mjs`). |
+| `npm run dev` | Local site on `http://localhost:3005/` that reads the CMS through a 45-second cache (Supabase about every 45–49 s while a visible page is open); open pages reload by themselves within a minute of a publish. At start it refreshes the fallback snapshot if the CMS changed (`scripts/dev.mjs`); it does not poll Supabase in the background. |
 | `npm run dev:static` | `next dev` alone. |
 | `npm run build` | Saves the fallback snapshot (`cms:sync`; a failure only leaves the previous one), placeholder and key checks, production build. `SKIP_CMS_SYNC=1` skips the snapshot. |
 | `npm start` / `npm run preview` | Production server (`next start`; `preview` on port 3006). |

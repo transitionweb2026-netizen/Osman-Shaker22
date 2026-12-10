@@ -6,7 +6,9 @@
  * `cms` tag: every publish calls `/api/revalidate/` (see
  * supabase/migrations/20261119120000_cms_live_revalidate.sql), which expires
  * the tag, so the next visit renders the new content. Without that call the
- * cache still refreshes after `FALLBACK_REVALIDATE_SECONDS`.
+ * cache still refreshes after `FALLBACK_REVALIDATE_SECONDS`. In development
+ * (`npm run dev`) the publish call never reaches the local server, so the cache
+ * refreshes after `DEV_REVALIDATE_SECONDS` instead.
  *
  * Files uploaded in the CMS are served by `/cms-media/<id>/…`
  * (app/cms-media/[id]/[file]/route.ts), so new photos need no build either.
@@ -17,8 +19,22 @@ import type { Json } from "./schema";
 
 export const CMS_CACHE_TAG = "cms";
 
-/** Safety net when the publish notification is not configured or fails. */
+/**
+ * Safety net when the publish notification is not configured or fails. Every
+ * refresh reads the whole published content from Supabase, so keep it at a
+ * minute or more.
+ */
 const FALLBACK_REVALIDATE_SECONDS = 60;
+
+/**
+ * Refresh interval in development, the only way a publish reaches the local
+ * site. An open page shows a publish within this time plus two of its checks
+ * (components/layout/CmsLiveReload.tsx, every 4 s): the first check after the
+ * copy expires still gets it while the new one is read. 45 s keeps that under
+ * a minute. Every refresh reads the whole published content from Supabase, and
+ * only when a page or a check asks for it.
+ */
+const DEV_REVALIDATE_SECONDS = 45;
 
 const CATALOGS: CatalogKey[] = [
   "serviceGroups",
@@ -61,7 +77,7 @@ async function requestPublishedSite(): Promise<PublishedSite> {
     headers: { apikey: supabaseKey, Accept: "application/json" },
     next: {
       tags: [CMS_CACHE_TAG],
-      revalidate: process.env.NODE_ENV === "development" ? 5 : FALLBACK_REVALIDATE_SECONDS,
+      revalidate: process.env.NODE_ENV === "development" ? DEV_REVALIDATE_SECONDS : FALLBACK_REVALIDATE_SECONDS,
     },
   });
   if (!response.ok) throw new Error(`cms_published_site answered HTTP ${response.status}`);

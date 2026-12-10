@@ -1,12 +1,35 @@
 import type { Metadata } from "next";
 import { LanguageGate } from "@/components/layout/LanguageGate";
+import { ogImages } from "@/content/media";
 import { siteContent } from "@/content/site";
-import { LOCALE_STORAGE_KEY, defaultLocale, locales } from "@/lib/i18n";
+import { LOCALE_STORAGE_KEY, defaultLocale, localeSettings, locales } from "@/lib/i18n";
 import { localeHref } from "@/lib/routes";
 
+const title = `${siteContent.name.en} | ${siteContent.name.ar}`;
+const description = `${siteContent.description.en} ${siteContent.description.ar}`;
+// The bare domain is the address people share most. Without its own sharing card, WhatsApp and
+// Facebook show the site icon as a small thumbnail instead of the large image of the homepages.
+const shareImage = { url: ogImages[defaultLocale], alt: title };
+
 export const metadata: Metadata = {
-  title: `${siteContent.name.en} | ${siteContent.name.ar}`,
-  description: `${siteContent.description.en} ${siteContent.description.ar}`,
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: title,
+    title,
+    description,
+    locale: localeSettings[defaultLocale].ogLocale,
+    alternateLocale: locales.filter((l) => l !== defaultLocale).map((l) => localeSettings[l].ogLocale),
+    images: [{ url: shareImage.url, width: 1200, height: 630, type: "image/jpeg", alt: shareImage.alt }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [{ url: shareImage.url, alt: shareImage.alt }],
+  },
   alternates: {
     canonical: "/",
     languages: {

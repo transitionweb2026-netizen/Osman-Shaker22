@@ -11,6 +11,8 @@
  *     CMS content version, or it lists a page hidden in its SEO settings (seo.noindex);
  *   - a page's canonical URL, hreflang alternates (x-default: the English page), Open Graph
  *     or Twitter tags are not absolute URLs on the public address, or its JSON-LD does not parse;
+ *   - a page, the language chooser at / included, has no complete sharing card (Open Graph +
+ *     Twitter summary_large_image with an image in out/; /og-image.jpg must declare 1200×630 JPEG);
  *   - a page, its navigation data or the published CMS content points at a local file
  *     (photo, responsive variant, video, script, style, page link) that is not in out/;
  *   - robots.txt or the indexing tags do not match NEXT_PUBLIC_ALLOW_INDEXING;
@@ -252,32 +254,34 @@ function checkPage(rel, urlPath, { locale, indexable }) {
       if (alternates[l] !== `${siteUrl}/${l}${rest}`) error(`${where}: hreflang ${l} is ${alternates[l] ?? "missing"}`);
     }
     if (alternates["x-default"] !== `${siteUrl}/en${rest}`) error(`${where}: hreflang x-default is ${alternates["x-default"] ?? "missing"} (expected the English page)`);
+  }
 
-    const ogUrl = meta(html, "og:url")[0];
-    if (ogUrl !== canonicalUrl) error(`${where}: og:url is ${ogUrl ?? "missing"}`);
-    for (const key of ["og:title", "og:description", "og:locale", "og:site_name"]) if (!meta(html, key)[0]) error(`${where}: no ${key}`);
-    if (meta(html, "twitter:card")[0] !== "summary_large_image") error(`${where}: twitter:card is ${meta(html, "twitter:card")[0] ?? "missing"}`);
-    for (const key of ["og:image", "twitter:image"]) {
-      const images = meta(html, key);
-      if (!images.length) error(`${where}: no ${key}`);
-      for (const image of images) {
-        if (!isOnSite(image)) error(`${where}: ${key} ${image} is not on ${siteUrl}`);
-        else if (!resolveLocal(onSitePath(image))) noteMissing(onSitePath(image), `${where} (${key})`);
-      }
+  // Sharing cards on every page, the language chooser at / included: the bare domain is the
+  // address people share most, and without a card WhatsApp shows a small icon, not the image.
+  const ogUrl = meta(html, "og:url")[0];
+  if (ogUrl !== canonicalUrl) error(`${where}: og:url is ${ogUrl ?? "missing"}`);
+  for (const key of ["og:title", "og:description", "og:locale", "og:site_name"]) if (!meta(html, key)[0]) error(`${where}: no ${key}`);
+  if (meta(html, "twitter:card")[0] !== "summary_large_image") error(`${where}: twitter:card is ${meta(html, "twitter:card")[0] ?? "missing"}`);
+  for (const key of ["og:image", "twitter:image"]) {
+    const images = meta(html, key);
+    if (!images.length) error(`${where}: no ${key}`);
+    for (const image of images) {
+      if (!isOnSite(image)) error(`${where}: ${key} ${image} is not on ${siteUrl}`);
+      else if (!resolveLocal(onSitePath(image))) noteMissing(onSitePath(image), `${where} (${key})`);
     }
-    // The sharing image's alt text, the same for both cards (lib/seo.ts)
-    const ogAlt = meta(html, "og:image:alt")[0];
-    if (!ogAlt || meta(html, "twitter:image:alt")[0] !== ogAlt) error(`${where}: twitter:image:alt is not the og:image:alt`);
-    // One large JPEG for both cards, with its real size and type
-    const ogImage = meta(html, "og:image")[0];
-    if (meta(html, "twitter:image")[0] !== ogImage) error(`${where}: twitter:image is not the og:image`);
-    if (ogImage === `${siteUrl}/og-image.jpg`) {
-      if (meta(html, "og:image:width")[0] !== "1200" || meta(html, "og:image:height")[0] !== "630" || meta(html, "og:image:type")[0] !== "image/jpeg") {
-        error(`${where}: og:image ${ogImage} needs og:image:width 1200, og:image:height 630 and og:image:type image/jpeg`);
-      }
-    } else {
-      warnings.push(`${where}: shares ${ogImage} (a CMS sharing image) instead of /og-image.jpg`);
+  }
+  // The sharing image's alt text, the same for both cards (lib/seo.ts)
+  const ogAlt = meta(html, "og:image:alt")[0];
+  if (!ogAlt || meta(html, "twitter:image:alt")[0] !== ogAlt) error(`${where}: twitter:image:alt is not the og:image:alt`);
+  // One large JPEG for both cards, with its real size and type
+  const ogImage = meta(html, "og:image")[0];
+  if (meta(html, "twitter:image")[0] !== ogImage) error(`${where}: twitter:image is not the og:image`);
+  if (ogImage === `${siteUrl}/og-image.jpg`) {
+    if (meta(html, "og:image:width")[0] !== "1200" || meta(html, "og:image:height")[0] !== "630" || meta(html, "og:image:type")[0] !== "image/jpeg") {
+      error(`${where}: og:image ${ogImage} needs og:image:width 1200, og:image:height 630 and og:image:type image/jpeg`);
     }
+  } else if (ogImage) {
+    warnings.push(`${where}: shares ${ogImage} (a CMS sharing image) instead of /og-image.jpg`);
   }
 
   for (const match of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
